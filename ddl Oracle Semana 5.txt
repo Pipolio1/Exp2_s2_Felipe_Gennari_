@@ -1,0 +1,685 @@
+-- Generado por Oracle SQL Developer Data Modeler 24.3.1.351.0831
+--   en:        2025-09-15 06:01:00 CLST
+--   sitio:      Oracle Database 11g
+--   tipo:      Oracle Database 11g
+
+
+
+-- predefined type, no DDL - MDSYS.SDO_GEOMETRY
+
+-- predefined type, no DDL - XMLTYPE
+
+CREATE TABLE AFP 
+    ( 
+     idAfp     VARCHAR2 (20 CHAR)  NOT NULL , 
+     nombreAfp VARCHAR2 (50 CHAR)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE AFP 
+    ADD CONSTRAINT AFP_PK PRIMARY KEY ( idAfp ) ;
+
+CREATE TABLE ATENCION 
+    ( 
+     rutMedico      VARCHAR2 (15 CHAR)  NOT NULL , 
+     idEspecialidad VARCHAR2 (20 CHAR)  NOT NULL , 
+     idAtencion     VARCHAR2 (20 CHAR)  NOT NULL , 
+     fechaAten      DATE  NOT NULL , 
+     horaAten       DATE  NOT NULL , 
+     tipoAtencion   VARCHAR2 (30 CHAR)  NOT NULL , 
+     diagnostico    VARCHAR2 (100 CHAR) , 
+     observacion    VARCHAR2 (100 CHAR) , 
+     idPago         VARCHAR2 (20 CHAR)  NOT NULL , 
+     idTipoAtencion VARCHAR2 (20 CHAR)  NOT NULL , 
+     idCita         VARCHAR2 (20 CHAR)  NOT NULL , 
+     rutPaciente    VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+
+COMMENT ON COLUMN ATENCION.fechaAten IS 'fecha de atencion' 
+;
+
+COMMENT ON COLUMN ATENCION.horaAten IS 'hora de atencion' 
+;
+CREATE UNIQUE INDEX ATENCION__IDX ON ATENCION 
+    ( 
+     idPago ASC 
+    ) 
+;
+
+ALTER TABLE ATENCION 
+    ADD CONSTRAINT ATENCION_PK PRIMARY KEY ( idAtencion ) ;
+
+CREATE TABLE CITA 
+    ( 
+     idEspecialidad VARCHAR2 (20 CHAR)  NOT NULL , 
+     idTipoAtencion VARCHAR2 (20 CHAR)  NOT NULL , 
+     idCita         VARCHAR2 (20 CHAR)  NOT NULL , 
+     fechaCita      DATE  NOT NULL , 
+     horaCita       DATE  NOT NULL , 
+     observacion    VARCHAR2 (100 CHAR) , 
+     idModalidad    VARCHAR2 (20 CHAR)  NOT NULL , 
+     rutPaciente    VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE CITA 
+    ADD CONSTRAINT CITA_PK PRIMARY KEY ( idCita ) ;
+
+CREATE TABLE COMUNA 
+    ( 
+     idComuna VARCHAR2 (50 CHAR)  NOT NULL , 
+     nomCom   VARCHAR2 (50 CHAR)  NOT NULL , 
+     idRegion VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+
+COMMENT ON COLUMN COMUNA.nomCom IS 'nombre comuna
+' 
+;
+
+ALTER TABLE COMUNA 
+    ADD CONSTRAINT COMUNA_PK PRIMARY KEY ( idComuna ) ;
+
+CREATE TABLE DERIVACION 
+    ( 
+     rutMedico      VARCHAR2 (15 CHAR)  NOT NULL , 
+     idDerivacion   VARCHAR2 (20 CHAR)  NOT NULL , 
+     observacion    VARCHAR2 (100 CHAR) , 
+     idEspecialidad VARCHAR2 (20 CHAR)  NOT NULL , 
+     idAtencion     VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE DERIVACION 
+    ADD CONSTRAINT DERIVACION_PK PRIMARY KEY ( idDerivacion ) ;
+
+CREATE TABLE ESPECIALIDAD 
+    ( 
+     idEspecialidad VARCHAR2 (20 CHAR)  NOT NULL , 
+     nombreEsp      VARCHAR2 (50 CHAR)  NOT NULL , 
+     descripcion    VARCHAR2 (100 CHAR) 
+    ) 
+;
+
+COMMENT ON COLUMN ESPECIALIDAD.idEspecialidad IS '			' 
+;
+
+COMMENT ON COLUMN ESPECIALIDAD.nombreEsp IS 'nombre de especialidad
+' 
+;
+
+ALTER TABLE ESPECIALIDAD 
+    ADD CONSTRAINT ESPECIALIDAD_PK PRIMARY KEY ( idEspecialidad ) ;
+
+CREATE TABLE EXAMEN 
+    ( 
+     idExamen    VARCHAR2 (15 CHAR)  NOT NULL , 
+     nombreExa   VARCHAR2 (40 CHAR)  NOT NULL , 
+     tipoMuestra VARCHAR2 (30 CHAR)  NOT NULL , 
+     condiPrepa  VARCHAR2 (70 CHAR) 
+    ) 
+;
+
+COMMENT ON COLUMN EXAMEN.nombreExa IS 'nombre de examen' 
+;
+
+COMMENT ON COLUMN EXAMEN.condiPrepa IS 'Condicion de Preparación' 
+;
+
+ALTER TABLE EXAMEN 
+    ADD CONSTRAINT EXAMEN_PK PRIMARY KEY ( idExamen ) ;
+
+CREATE TABLE MEDICO 
+    ( 
+     rutMedico    VARCHAR2 (15 CHAR)  NOT NULL , 
+     nombreMed    VARCHAR2 (50 CHAR)  NOT NULL , 
+     fechaIngreso DATE  NOT NULL , 
+     idPrevision  VARCHAR2 (20 CHAR)  NOT NULL , 
+     AFP_idAfp    VARCHAR2 (20 CHAR)  NOT NULL , 
+     idUnidad     VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE MEDICO 
+    ADD CONSTRAINT MEDICO_PK PRIMARY KEY ( rutMedico ) ;
+
+CREATE TABLE MEDICO_SUPERVISOR 
+    ( 
+     MEDICO_rutMedico VARCHAR2 (15 CHAR)  NOT NULL , 
+     idSupervisor     VARCHAR2 (20 CHAR)  NOT NULL , 
+     fechaInicio      DATE , 
+     fechaCierre      DATE 
+    ) 
+;
+
+ALTER TABLE MEDICO_SUPERVISOR 
+    ADD CONSTRAINT MEDICO_SUPERVISOR_PK PRIMARY KEY ( idSupervisor ) ;
+
+CREATE TABLE MODALIDAD 
+    ( 
+     idModalidad VARCHAR2 (20 CHAR)  NOT NULL , 
+     nombre      VARCHAR2 (20 CHAR)  NOT NULL , 
+     descripcion VARCHAR2 (100 CHAR) 
+    ) 
+;
+
+ALTER TABLE MODALIDAD 
+    ADD CONSTRAINT MODALIDAD_PK PRIMARY KEY ( idModalidad ) ;
+
+CREATE TABLE PACIENTE 
+    ( 
+     rutPaciente   VARCHAR2 (20 CHAR)  NOT NULL , 
+     nombrePa      VARCHAR2 (50 CHAR)  NOT NULL , 
+     sexo          VARCHAR2 (15 CHAR)  NOT NULL , 
+     fechaNaci     DATE  NOT NULL , 
+     direccion     VARCHAR2 (50 CHAR)  NOT NULL , 
+     telefono      VARCHAR2 (15 CHAR)  NOT NULL , 
+     correo        VARCHAR2 (50 CHAR)  NOT NULL , 
+     idComuna      VARCHAR2 (50 CHAR)  NOT NULL , 
+     idTipoUsuario VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+
+COMMENT ON COLUMN PACIENTE.nombrePa IS 'nombre de paciente' 
+;
+
+COMMENT ON COLUMN PACIENTE.fechaNaci IS 'fecha de nacimiento' 
+;
+
+ALTER TABLE PACIENTE 
+    ADD CONSTRAINT PACIENTE_PK PRIMARY KEY ( rutPaciente ) ;
+
+CREATE TABLE PAGO 
+    ( 
+     idAtencion VARCHAR2 (20 CHAR)  NOT NULL , 
+     idPago     VARCHAR2 (20 CHAR)  NOT NULL , 
+     monto      NUMBER  NOT NULL , 
+     fechaPago  DATE , 
+     idTipoPago VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+CREATE UNIQUE INDEX PAGO__IDX ON PAGO 
+    ( 
+     idAtencion ASC 
+    ) 
+;
+
+ALTER TABLE PAGO 
+    ADD CONSTRAINT PAGO_PK PRIMARY KEY ( idPago ) ;
+
+CREATE TABLE PREVISION 
+    ( 
+     idPrevision VARCHAR2 (20 CHAR)  NOT NULL , 
+     tipo        VARCHAR2 (30 CHAR)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE PREVISION 
+    ADD CONSTRAINT PREVISION_PK PRIMARY KEY ( idPrevision ) ;
+
+CREATE TABLE REGION 
+    ( 
+     idRegion VARCHAR2 (20 CHAR)  NOT NULL , 
+     nombReg  VARCHAR2 (50 CHAR)  NOT NULL 
+    ) 
+;
+
+COMMENT ON COLUMN REGION.nombReg IS 'nombre region' 
+;
+
+ALTER TABLE REGION 
+    ADD CONSTRAINT REGION_PK PRIMARY KEY ( idRegion ) ;
+
+CREATE TABLE RESULTADO_EXAMEN 
+    ( 
+     idDetalle   VARCHAR2 (15 CHAR)  NOT NULL , 
+     idResultado VARCHAR2 (30 CHAR)  NOT NULL , 
+     fechaResult DATE  NOT NULL , 
+     resultado   VARCHAR2 (100 CHAR) 
+    ) 
+;
+CREATE UNIQUE INDEX RESULTADO_EXAMEN__IDX ON RESULTADO_EXAMEN 
+    ( 
+     idDetalle ASC 
+    ) 
+;
+
+ALTER TABLE RESULTADO_EXAMEN 
+    ADD CONSTRAINT RESULTADO_EXAMEN_PK PRIMARY KEY ( idResultado ) ;
+
+CREATE TABLE SOLICITUD_DETALLE 
+    ( 
+     idExamen    VARCHAR2 (15 CHAR)  NOT NULL , 
+     idDetalle   VARCHAR2 (15 CHAR)  NOT NULL , 
+     idResultado VARCHAR2 (30 CHAR)  NOT NULL , 
+     idSolicitud VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+CREATE UNIQUE INDEX SOLICITUD_DETALLE__IDX ON SOLICITUD_DETALLE 
+    ( 
+     idResultado ASC 
+    ) 
+;
+
+ALTER TABLE SOLICITUD_DETALLE 
+    ADD CONSTRAINT SOLICITUD_DETALLE_PK PRIMARY KEY ( idDetalle ) ;
+
+CREATE TABLE SOLICITUD_EXAMEN 
+    ( 
+     idSolicitud   VARCHAR2 (20 CHAR)  NOT NULL , 
+     fechaSoli     DATE  NOT NULL , 
+     onservaciones VARCHAR2 (100 CHAR) , 
+     rutMedico     VARCHAR2 (15 CHAR)  NOT NULL , 
+     idAtencion    VARCHAR2 (20 CHAR)  NOT NULL 
+    ) 
+;
+
+ALTER TABLE SOLICITUD_EXAMEN 
+    ADD CONSTRAINT SOLICITUD_EXAMEN_PK PRIMARY KEY ( idSolicitud ) ;
+
+CREATE TABLE TIPO_ATENCION 
+    ( 
+     idTipoAtencion VARCHAR2 (20 CHAR)  NOT NULL , 
+     nombre         VARCHAR2 (50 CHAR)  NOT NULL , 
+     descripcion    VARCHAR2 (100 CHAR) 
+    ) 
+;
+
+ALTER TABLE TIPO_ATENCION 
+    ADD CONSTRAINT TIPO_ATENCION_PK PRIMARY KEY ( idTipoAtencion ) ;
+
+CREATE TABLE TIPO_PAGO 
+    ( 
+     idTipoPago VARCHAR2 (20 CHAR)  NOT NULL , 
+     nombrePag  VARCHAR2 (50 CHAR)  NOT NULL 
+    ) 
+;
+
+COMMENT ON COLUMN TIPO_PAGO.nombrePag IS 'nombre de tipo de pago
+' 
+;
+
+ALTER TABLE TIPO_PAGO 
+    ADD CONSTRAINT TIPO_PAGO_PK PRIMARY KEY ( idTipoPago ) ;
+
+CREATE TABLE TIPO_USUARIO 
+    ( 
+     idTipoUsuario VARCHAR2 (20 CHAR)  NOT NULL , 
+     nomUs         VARCHAR2 (50 CHAR)  NOT NULL , 
+     descripcion   VARCHAR2 (100 CHAR) 
+    ) 
+;
+
+COMMENT ON COLUMN TIPO_USUARIO.nomUs IS 'nombre usuario' 
+;
+
+ALTER TABLE TIPO_USUARIO 
+    ADD CONSTRAINT TIPO_USUARIO_PK PRIMARY KEY ( idTipoUsuario ) ;
+
+CREATE TABLE UNIDAD 
+    ( 
+     idUnidad    VARCHAR2 (20 CHAR)  NOT NULL , 
+     nombreUni   VARCHAR2 (50 CHAR)  NOT NULL , 
+     descripcion VARCHAR2 (100 CHAR) 
+    ) 
+;
+
+COMMENT ON COLUMN UNIDAD.nombreUni IS 'nombre de unidad' 
+;
+
+ALTER TABLE UNIDAD 
+    ADD CONSTRAINT UNIDAD_PK PRIMARY KEY ( idUnidad ) ;
+
+ALTER TABLE ATENCION 
+    ADD CONSTRAINT ATENCION_CITA_FK FOREIGN KEY 
+    ( 
+     idCita
+    ) 
+    REFERENCES CITA 
+    ( 
+     idCita
+    ) 
+;
+
+ALTER TABLE ATENCION 
+    ADD CONSTRAINT ATENCION_ESPECIALIDAD_FK FOREIGN KEY 
+    ( 
+     idEspecialidad
+    ) 
+    REFERENCES ESPECIALIDAD 
+    ( 
+     idEspecialidad
+    ) 
+;
+
+ALTER TABLE ATENCION 
+    ADD CONSTRAINT ATENCION_MEDICO_FK FOREIGN KEY 
+    ( 
+     rutMedico
+    ) 
+    REFERENCES MEDICO 
+    ( 
+     rutMedico
+    ) 
+;
+
+ALTER TABLE ATENCION 
+    ADD CONSTRAINT ATENCION_PACIENTE_FK FOREIGN KEY 
+    ( 
+     rutPaciente
+    ) 
+    REFERENCES PACIENTE 
+    ( 
+     rutPaciente
+    ) 
+;
+
+ALTER TABLE ATENCION 
+    ADD CONSTRAINT ATENCION_PAGO_FK FOREIGN KEY 
+    ( 
+     idPago
+    ) 
+    REFERENCES PAGO 
+    ( 
+     idPago
+    ) 
+;
+
+ALTER TABLE ATENCION 
+    ADD CONSTRAINT ATENCION_TIPO_ATENCION_FK FOREIGN KEY 
+    ( 
+     idTipoAtencion
+    ) 
+    REFERENCES TIPO_ATENCION 
+    ( 
+     idTipoAtencion
+    ) 
+;
+
+ALTER TABLE CITA 
+    ADD CONSTRAINT CITA_ESPECIALIDAD_FK FOREIGN KEY 
+    ( 
+     idEspecialidad
+    ) 
+    REFERENCES ESPECIALIDAD 
+    ( 
+     idEspecialidad
+    ) 
+;
+
+ALTER TABLE CITA 
+    ADD CONSTRAINT CITA_MODALIDAD_FK FOREIGN KEY 
+    ( 
+     idModalidad
+    ) 
+    REFERENCES MODALIDAD 
+    ( 
+     idModalidad
+    ) 
+;
+
+ALTER TABLE CITA 
+    ADD CONSTRAINT CITA_PACIENTE_FK FOREIGN KEY 
+    ( 
+     rutPaciente
+    ) 
+    REFERENCES PACIENTE 
+    ( 
+     rutPaciente
+    ) 
+;
+
+ALTER TABLE CITA 
+    ADD CONSTRAINT CITA_TIPO_ATENCION_FK FOREIGN KEY 
+    ( 
+     idTipoAtencion
+    ) 
+    REFERENCES TIPO_ATENCION 
+    ( 
+     idTipoAtencion
+    ) 
+;
+
+ALTER TABLE COMUNA 
+    ADD CONSTRAINT COMUNA_REGION_FK FOREIGN KEY 
+    ( 
+     idRegion
+    ) 
+    REFERENCES REGION 
+    ( 
+     idRegion
+    ) 
+;
+
+ALTER TABLE DERIVACION 
+    ADD CONSTRAINT DERIVACION_ATENCION_FK FOREIGN KEY 
+    ( 
+     idAtencion
+    ) 
+    REFERENCES ATENCION 
+    ( 
+     idAtencion
+    ) 
+;
+
+ALTER TABLE DERIVACION 
+    ADD CONSTRAINT DERIVACION_ESPECIALIDAD_FK FOREIGN KEY 
+    ( 
+     idEspecialidad
+    ) 
+    REFERENCES ESPECIALIDAD 
+    ( 
+     idEspecialidad
+    ) 
+;
+
+ALTER TABLE DERIVACION 
+    ADD CONSTRAINT DERIVACION_MEDICO_FK FOREIGN KEY 
+    ( 
+     rutMedico
+    ) 
+    REFERENCES MEDICO 
+    ( 
+     rutMedico
+    ) 
+;
+
+ALTER TABLE SOLICITUD_DETALLE 
+    ADD CONSTRAINT DETALLE_RESULTADO_FK FOREIGN KEY 
+    ( 
+     idResultado
+    ) 
+    REFERENCES RESULTADO_EXAMEN 
+    ( 
+     idResultado
+    ) 
+;
+
+ALTER TABLE RESULTADO_EXAMEN 
+    ADD CONSTRAINT EXAMEN_DETALLE_FK FOREIGN KEY 
+    ( 
+     idDetalle
+    ) 
+    REFERENCES SOLICITUD_DETALLE 
+    ( 
+     idDetalle
+    ) 
+;
+
+ALTER TABLE MEDICO 
+    ADD CONSTRAINT MEDICO_AFP_FK FOREIGN KEY 
+    ( 
+     AFP_idAfp
+    ) 
+    REFERENCES AFP 
+    ( 
+     idAfp
+    ) 
+;
+
+ALTER TABLE MEDICO 
+    ADD CONSTRAINT MEDICO_PREVISION_FK FOREIGN KEY 
+    ( 
+     idPrevision
+    ) 
+    REFERENCES PREVISION 
+    ( 
+     idPrevision
+    ) 
+;
+
+ALTER TABLE MEDICO_SUPERVISOR 
+    ADD CONSTRAINT MEDICO_SUPERVISOR_MEDICO_FK FOREIGN KEY 
+    ( 
+     MEDICO_rutMedico
+    ) 
+    REFERENCES MEDICO 
+    ( 
+     rutMedico
+    ) 
+;
+
+ALTER TABLE MEDICO 
+    ADD CONSTRAINT MEDICO_UNIDAD_FK FOREIGN KEY 
+    ( 
+     idUnidad
+    ) 
+    REFERENCES UNIDAD 
+    ( 
+     idUnidad
+    ) 
+;
+
+ALTER TABLE PACIENTE 
+    ADD CONSTRAINT PACIENTE_COMUNA_FK FOREIGN KEY 
+    ( 
+     idComuna
+    ) 
+    REFERENCES COMUNA 
+    ( 
+     idComuna
+    ) 
+;
+
+ALTER TABLE PACIENTE 
+    ADD CONSTRAINT PACIENTE_TIPO_USUARIO_FK FOREIGN KEY 
+    ( 
+     idTipoUsuario
+    ) 
+    REFERENCES TIPO_USUARIO 
+    ( 
+     idTipoUsuario
+    ) 
+;
+
+ALTER TABLE PAGO 
+    ADD CONSTRAINT PAGO_ATENCION_FK FOREIGN KEY 
+    ( 
+     idAtencion
+    ) 
+    REFERENCES ATENCION 
+    ( 
+     idAtencion
+    ) 
+;
+
+ALTER TABLE PAGO 
+    ADD CONSTRAINT PAGO_TIPO_PAGO_FK FOREIGN KEY 
+    ( 
+     idTipoPago
+    ) 
+    REFERENCES TIPO_PAGO 
+    ( 
+     idTipoPago
+    ) 
+;
+
+ALTER TABLE SOLICITUD_DETALLE 
+    ADD CONSTRAINT SOLICITUD_DETALLE_EXAMEN_FK FOREIGN KEY 
+    ( 
+     idExamen
+    ) 
+    REFERENCES EXAMEN 
+    ( 
+     idExamen
+    ) 
+;
+
+ALTER TABLE SOLICITUD_DETALLE 
+    ADD CONSTRAINT SOLICITUD_DETALLE_EXAMEN_FKv1 FOREIGN KEY 
+    ( 
+     idSolicitud
+    ) 
+    REFERENCES SOLICITUD_EXAMEN 
+    ( 
+     idSolicitud
+    ) 
+;
+
+ALTER TABLE SOLICITUD_EXAMEN 
+    ADD CONSTRAINT SOLICITUD_EXAMEN_ATENCION_FK FOREIGN KEY 
+    ( 
+     idAtencion
+    ) 
+    REFERENCES ATENCION 
+    ( 
+     idAtencion
+    ) 
+;
+
+ALTER TABLE SOLICITUD_EXAMEN 
+    ADD CONSTRAINT SOLICITUD_EXAMEN_MEDICO_FK FOREIGN KEY 
+    ( 
+     rutMedico
+    ) 
+    REFERENCES MEDICO 
+    ( 
+     rutMedico
+    ) 
+;
+
+
+
+-- Informe de Resumen de Oracle SQL Developer Data Modeler: 
+-- 
+-- CREATE TABLE                            21
+-- CREATE INDEX                             4
+-- ALTER TABLE                             49
+-- CREATE VIEW                              0
+-- ALTER VIEW                               0
+-- CREATE PACKAGE                           0
+-- CREATE PACKAGE BODY                      0
+-- CREATE PROCEDURE                         0
+-- CREATE FUNCTION                          0
+-- CREATE TRIGGER                           0
+-- ALTER TRIGGER                            0
+-- CREATE COLLECTION TYPE                   0
+-- CREATE STRUCTURED TYPE                   0
+-- CREATE STRUCTURED TYPE BODY              0
+-- CREATE CLUSTER                           0
+-- CREATE CONTEXT                           0
+-- CREATE DATABASE                          0
+-- CREATE DIMENSION                         0
+-- CREATE DIRECTORY                         0
+-- CREATE DISK GROUP                        0
+-- CREATE ROLE                              0
+-- CREATE ROLLBACK SEGMENT                  0
+-- CREATE SEQUENCE                          0
+-- CREATE MATERIALIZED VIEW                 0
+-- CREATE MATERIALIZED VIEW LOG             0
+-- CREATE SYNONYM                           0
+-- CREATE TABLESPACE                        0
+-- CREATE USER                              0
+-- 
+-- DROP TABLESPACE                          0
+-- DROP DATABASE                            0
+-- 
+-- REDACTION POLICY                         0
+-- 
+-- ORDS DROP SCHEMA                         0
+-- ORDS ENABLE SCHEMA                       0
+-- ORDS ENABLE OBJECT                       0
+-- 
+-- ERRORS                                   0
+-- WARNINGS                                 0
